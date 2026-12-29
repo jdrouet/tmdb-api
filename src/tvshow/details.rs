@@ -146,7 +146,7 @@ mod integration_tests {
         let secret = std::env::var("TMDB_TOKEN_V3").unwrap();
         let client = Client::<ReqwestClient>::new(secret);
 
-        for i in [1, 2, 3, 4, 5, 81040] {
+        for i in [1, 2, 3, 4, 5, 1429, 81040] {
             let result = client
                 .get_tvshow_details(i, &Default::default())
                 .await

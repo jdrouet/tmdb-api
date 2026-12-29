@@ -65,7 +65,9 @@ pub struct EpisodeShort {
     pub name: String,
     #[serde(deserialize_with = "crate::util::empty_string::deserialize")]
     pub overview: Option<String>,
-    pub production_code: String,
+    /// TMDB returns `null` or an empty string for the episodes without one.
+    #[serde(deserialize_with = "crate::util::empty_string::deserialize")]
+    pub production_code: Option<String>,
     pub season_number: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runtime: Option<u32>,

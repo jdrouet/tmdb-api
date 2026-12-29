@@ -60,6 +60,40 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn episode_without_production_code() {
+        let mut body: serde_json::Value =
+            serde_json::from_str(include_str!("../../../assets/tv-season-details.json")).unwrap();
+        body["episodes"][0]["production_code"] = serde_json::Value::Null;
+        body["episodes"][1]["production_code"] = "".into();
+
+        let mut server = mockito::Server::new_async().await;
+        let client = Client::<ReqwestClient>::builder()
+            .with_api_key("secret".into())
+            .with_base_url(server.url())
+            .build()
+            .unwrap();
+
+        let _m = server
+            .mock("GET", "/tv/1399/season/1")
+            .match_query(Matcher::UrlEncoded("api_key".into(), "secret".into()))
+            .with_status(200)
+            .with_header("content-type", "application/json")
+            .with_body(body.to_string())
+            .create_async()
+            .await;
+
+        let result = client
+            .get_tvshow_season_details(1399, 1, &Default::default())
+            .await
+            .unwrap();
+        let production_codes: Vec<_> = result.episodes[..3]
+            .iter()
+            .map(|episode| episode.inner.production_code.as_deref())
+            .collect();
+        assert_eq!(production_codes, [None, None, Some("103")]);
+    }
+
+    #[tokio::test]
     async fn person_without_numeric_id() {
         let mut body: serde_json::Value =
             serde_json::from_str(include_str!("../../../assets/tv-season-details.json")).unwrap();
